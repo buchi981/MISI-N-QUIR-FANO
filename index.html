@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Quirófano: Seguridad del Paciente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-teal-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden p-8 md:p-12 transition-all duration-500">
+        
+        <div id="pantalla-inicio" class="flex flex-col items-center text-center space-y-6">
+            <div class="text-8xl animate-bounce">😷</div>
+            <h1 class="text-3xl font-bold text-teal-800">Misión Quirófano</h1>
+            <p class="text-gray-600 text-lg">¡Hola! Soy la Enfermera Play. ¿Me ayudas a preparar el pabellón?</p>
+            
+            <div class="w-full max-w-sm space-y-4">
+                <input type="text" id="nombre-jugador" placeholder="Escribe tu nombre aquí..." 
+                    class="w-full px-4 py-3 border-2 border-teal-200 rounded-xl focus:outline-none focus:border-teal-500 text-center text-lg font-semibold tracking-wide">
+                <button onclick="iniciarJuego()" 
+                    class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transform hover:-translate-y-1 transition duration-200 text-lg tracking-wider">
+                    <i class="fas fa-stethoscope mr-2"></i>Entrar a Pabellón
+                </button>
+            </div>
+        </div>
+
+        <div id="pantalla-preguntas" class="hidden flex flex-col space-y-6">
+            <div class="flex justify-between items-center bg-teal-50 p-4 rounded-xl border border-teal-100">
+                <div class="flex items-center space-y-1">
+                    <span id="emoji-estado" class="text-5xl mr-3">😊</span>
+                    <div>
+                        <span class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Profesional</span>
+                        <p id="mostrar-nombre" class="font-bold text-teal-800 text-xl">-</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Score Quirúrgico</span>
+                    <p class="font-bold text-teal-600 text-2xl" id="marcador-puntos">100 pts</p>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="barra-progreso" class="bg-teal-600 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-teal-200 text-teal-800 text-xs font-bold px-2.5 py-1 rounded-full" id="numero-pregunta">Pregunta 1/10</span>
+                </div>
+                <h2 id="texto-pregunta" class="text-xl font-bold text-gray-800 leading-tight">¿Cargando pregunta?</h2>
+            </div>
+
+            <div id="contenedor-opciones" class="flex flex-col space-y-3">
+                </div>
+        </div>
+
+        <div id="pantalla-final" class="hidden flex flex-col items-center text-center space-y-6">
+            <div class="text-8xl">🎉</div>
+            <h1 class="text-3xl font-bold text-teal-800" id="mensaje-resultado">¡Cirugía Segura Exitosa!</h1>
+            
+            <div class="bg-blue-50 p-6 rounded-xl w-full max-w-md border border-blue-100">
+                <p class="text-gray-600 mb-1">Tu puntuación final fue de:</p>
+                <p class="text-4xl font-extrabold text-blue-600 mb-3" id="puntuacion-final">100 pts</p>
+                <p id="retroalimentacion-final" class="font-semibold text-lg"></p>
+            </div>
+
+            <div class="w-full max-w-md bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                <div class="bg-teal-600 text-white font-bold py-2 px-4 flex items-center justify-center">
+                    <i class="fas fa-trophy mr-2"></i> Ranking del Pabellón
+                </div>
+                <div class="p-2">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b text-gray-500">
+                                <th class="py-2 text-left px-2">Pos.</th>
+                                <th class="py-2 text-left">Nombre</th>
+                                <th class="py-2 text-right px-2">Puntos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-ranking">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 w-full max-w-md justify-center">
+                <button onclick="reiniciarJuego()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-xl flex-1 shadow-md transition duration-200">
+                    <i class="fas fa-redo-alt mr-2"></i>Volver a operar
+                </button>
+                <button onclick="salirJuego()" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-xl flex-1 shadow-md transition duration-200">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Salir
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. BASE DE PREGUNTAS (10 preguntas temáticas de Quirófano) ---
+        const bancoPreguntas = [
+            {
+                pregunta: "¿Cuál es el momento exacto para realizar la 'Pausa Quirúrgica' (Time-out)?",
+                opciones: [
+                    "Justo antes de realizar la incisión cutánea.",
+                    "Antes de que el paciente entre al quirófano.",
+                    "Al finalizar el procedimiento quirúrgico."
+                ],
+                correcta: 0
+            },
+            {
+                pregunta: "¿Qué acción se debe realizar ANTES de la inducción de la anestesia?",
+                opciones: [
+                    "Confirmar identidad del paciente, sitio quirúrgico y procedimiento.",
+                    "Iniciar el conteo de compresas.",
+                    "Verificar que el instrumental esté esterilizado."
+                ],
+                correcta: 0
+            },
+            {
+                pregunta: "¿Quién es el responsable de marcar el sitio quirúrgico antes de la operación?",
+                opciones: [
+                    "La enfermera arsenalera o instrumentista.",
+                    "El cirujano tratante que conoce la patología.",
+                    "El técnico en enfermería (TENS)."
+                ],
+                correcta: 1
+            },
+            {
+                pregunta: "En el lavado de manos quirúrgico, ¿hasta qué nivel anatómico se debe llegar?",
+                opciones: [
+                    "Solo hasta las muñecas.",
+                    "Hasta 5 cm por encima del codo.",
+                    "Hasta el tercio medio del antebrazo."
+                ],
+                correcta: 1
+            },
+            {
+                pregunta: "Durante la cirugía, un miembro del equipo detecta que un campo estéril se ha mojado. ¿Qué debe hacer?",
+                opciones: [
+                    "Esperar a que se seque con el calor de las luces.",
+                    "Cubrirlo con otro campo estéril seco o reemplazarlo de inmediato.",
+                    "Ignorarlo si es una zona pequeña."
+                ],
+                correcta: 1
+            },
+            {
+                pregunta: "¿Cuándo se debe realizar el conteo de instrumental, agujas y compresas?",
+                opciones: [
+                    "Solo al inicio de la cirugía.",
+                    "Antes del cierre de cavidades y al finalizar la cirugía.",
+                    "Solo si el cirujano lo solicita expresamente."
+                ],
+                correcta: 1
+            },
+            {
+                pregunta: "¿Qué es lo primordial al colocar la placa del bisturí eléctrico (unidad electroquirúrgica)?",
+                opciones: [
+                    "Colocarla sobre una superficie ósea con mucho vello.",
+                    "Ponerla en un área muscular limpia, seca y bien vascularizada.",
+                    "Colocarla lo más lejos posible del sitio quirúrgico."
+                ],
+                correcta: 1
+            },
+            {
+                pregunta: "Antes de que el paciente salga del quirófano (Sign-out), ¿qué se debe revisar en voz alta?",
+                opciones: [
+                    "El nombre del procedimiento, conteo de material y etiquetado de muestras.",
+                    "La programación de la próxima cirugía.",
+                    "La limpieza de los pasillos estériles."
+                ],
+                correcta: 0
+            },
+            {
+                pregunta: "¿Qué ropa es obligatoria para ingresar al área estéril de quirófano?",
+                opciones: [
+                    "Uniforme clínico diario y zapatos de calle.",
+                    "Pijama de quirófano, gorro, mascarilla y calzado exclusivo o cubrezapatos.",
+                    "Bata quirúrgica sin necesidad de mascarilla."
+                ],
+                correcta: 1
+            },
+            {
+                pregunta: "¿A qué distancia mínima se debe mantener un personal no estéril del campo quirúrgico?",
+                opciones: [
+                    "Al menos 30 cm de distancia de la zona estéril.",
+                    "Pegado a la mesa quirúrgica para observar mejor.",
+                    "5 cm para pasar el instrumental rápidamente."
+                ],
+                correcta: 0
+            }
+        ];
+
+        // --- 2. VARIABLES DE ESTADO ---
+        let preguntasActuales = [];
+        let indicePreguntaActual = 0;
+        let puntaje = 100;
+        let nombreUsuario = "";
+
+        // --- 3. FUNCIONES DE FLUJO ---
+
+        function iniciarJuego() {
+            const inputNombre = document.getElementById('nombre-jugador');
+            nombreUsuario = inputNombre.value.trim();
+
+            if (nombreUsuario === "") {
+                alert("Por favor, introduce tu nombre para entrar al pabellón.");
+                return;
+            }
+
+            // Reiniciar estado
+            puntaje = 100;
+            indicePreguntaActual = 0;
+            preguntasActuales = [...bancoPreguntas]; // Clonamos preguntas
+            
+            document.getElementById('mostrar-nombre').innerText = nombreUsuario;
+            document.getElementById('marcador-puntos').innerText = `${puntaje} pts`;
+
+            // Cambio de pantalla
+            document.getElementById('pantalla-inicio').classList.add('hidden');
+            document.getElementById('pantalla-preguntas').classList.remove('hidden');
+
+            renderizarPregunta();
+        }
+
+        function renderizarPregunta() {
+            if (indicePreguntaActual >= preguntasActuales.length) {
+                finalizarJuego();
+                return;
+            }
+
+            const pActual = preguntasActuales[indicePreguntaActual];
+            
+            // Actualizar barra y contadores
+            const progreso = ((indicePreguntaActual + 1) / preguntasActuales.length) * 100;
+            document.getElementById('barra-progreso').style.width = `${progreso}%`;
+            document.getElementById('numero-pregunta').innerText = `Pregunta ${indicePreguntaActual + 1} / ${preguntasActuales.length}`;
+            document.getElementById('texto-pregunta').innerText = pActual.pregunta;
+
+            // Renderizar botones de opciones
+            const contOpciones = document.getElementById('contenedor-opciones');
+            contOpciones.innerHTML = "";
+
+            pActual.opciones.forEach((opcion, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-white border-2 border-gray-200 hover:border-teal-500 hover:bg-teal-50 p-4 rounded-xl transition duration-200 flex items-center group font-medium text-gray-700";
+                btn.onclick = () => procesarRespuesta(index);
+                
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 group-hover:bg-teal-200 text-gray-700 group-hover:text-teal-800 flex items-center justify-center font-bold mr-3 transition-colors">
+                        ${String.fromCharCode(65 + index)}
+                    </span>
+                    <span>${opcion}</span>
+                `;
+                contOpciones.appendChild(btn);
+            });
+
+            actualizarEmoji();
+        }
+
+        function procesarRespuesta(indiceElegido) {
+            const pActual = preguntasActuales[indicePreguntaActual];
+
+            if (indiceElegido === pActual.correcta) {
+                puntaje += 10;
+            } else {
+                puntaje -= 10;
+            }
+
+            document.getElementById('marcador-puntos').innerText = `${puntaje} pts`;
+            
+            indicePreguntaActual++;
+            renderizarPregunta();
+        }
+
+        function actualizarEmoji() {
+            const emojiEl = document.getElementById('emoji-estado');
+            if (puntaje >= 140) {
+                emojiEl.innerText = "👨‍⚕️"; // Super bien
+            } else if (puntaje >= 100) {
+                emojiEl.innerText = "😊"; // Bien
+            } else if (puntaje >= 80) {
+                emojiEl.innerText = "😟"; // Cuidado
+            } else {
+                emojiEl.innerText = "🚨"; // Crítico
+            }
+        }
+
+        function finalizarJuego() {
+            document.getElementById('pantalla-preguntas').classList.add('hidden');
+            document.getElementById('pantalla-final').classList.remove('hidden');
+
+            document.getElementById('puntuacion-final').innerText = `${puntaje} pts`;
+            const retroEl = document.getElementById('retroalimentacion-final');
+
+            if (puntaje >= 180) {
+                retroEl.innerText = "¡Excelente! Eres un maestro/a de la seguridad en el quirófano. ¡Bien hecho!";
+                retroEl.className = "font-semibold text-lg text-green-600";
+            } else if (puntaje >= 140) {
+                retroEl.innerText = "¡Muy bien hecho! Has demostrado un gran criterio quirúrgico.";
+                retroEl.className = "font-semibold text-lg text-teal-600";
+            } else if (puntaje >= 100) {
+                retroEl.innerText = "¡Superado! Has mantenido el estándar, pero revisa los manuales para mayor seguridad.";
+                retroEl.className = "font-semibold text-lg text-blue-600";
+            } else {
+                retroEl.innerText = "Tu puntaje es regular. Te recomendamos repasar los protocolos de seguridad de la OMS.";
+                retroEl.className = "font-semibold text-lg text-amber-600";
+            }
+
+            guardarEnRanking(nombreUsuario, puntaje);
+            mostrarRanking();
+        }
+
+        // --- 4. PERSISTENCIA Y RANKING ---
+
+        function guardarEnRanking(nombre, puntos) {
+            let leaderboard = JSON.parse(localStorage.getItem('quirofanoRanking')) || [];
+            
+            leaderboard.push({ nombre, puntos, fecha: new Date().toLocaleDateString() });
+            
+            // Ordenar de mayor a menor puntuación
+            leaderboard.sort((a, b) => b.puntos - a.puntos);
+            
+            // Mantener solo el Top 5
+            leaderboard = leaderboard.slice(0, 5);
+
+            localStorage.setItem('quirofanoRanking', JSON.stringify(leaderboard));
+        }
+
+        function mostrarRanking() {
+            const leaderboard = JSON.parse(localStorage.getItem('quirofanoRanking')) || [];
+            const tabla = document.getElementById('tabla-ranking');
+            tabla.innerHTML = "";
+
+            if (leaderboard.length === 0) {
+                tabla.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-400">Sin datos de cirugías previas</td></tr>`;
+                return;
+            }
+
+            leaderboard.forEach((user, index) => {
+                const tr = document.createElement('tr');
+                tr.className = index % 2 === 0 ? "bg-white border-b" : "bg-gray-50 border-b";
+                
+                let medalla = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-2 font-bold text-gray-700">${medalla}</td>
+                    <td class="py-3 text-gray-800 font-medium">${user.nombre}</td>
+                    <td class="py-3 px-2 text-right font-bold text-teal-600">${user.puntos}</td>
+                `;
+                tabla.appendChild(tr);
+            });
+        }
+
+        // --- 5. REINICIO Y SALIDA ---
+
+        function reiniciarJuego() {
+            document.getElementById('pantalla-final').classList.add('hidden');
+            document.getElementById('pantalla-inicio').classList.remove('hidden');
+            document.getElementById('nombre-jugador').value = "";
+        }
+
+        function salirJuego() {
+            if (confirm("¿Seguro que quieres salir? Se borrará tu sesión de hoy (aunque el ranking histórico se queda guardado).")) {
+                reiniciarJuego();
+            }
+        }
+    </script>
+</body>
+</html>
